@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./style.css">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <title>Document</title>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+      function App() {
+        const [text, setText] = React.useState('');
+        const [notes, setNotes] = React.useState([]);
+        const [editId, setEditId] = React.useState(null);
+    
+        const delNote = (id) => {
+          setNotes(notes.filter(value => value.id !== id));
+          if (editId === id) {         
+            setEditId(null);
+            setText('');
+          }
+        };
+    
+        const addNote = (e) => {
+          e.preventDefault();
+    
+          if (editId) {
+            setNotes(
+              notes.map(note =>
+                note.id === editId ? { ...note, title: text } : note
+              )
+            );
+            setEditId(null);
+            setText('');
+          } else if (text.length > 2) {
+            const newNote = {
+              id: notes.length + 1,
+              title: text,
+              date: new Date().toLocaleDateString()
+            };
+            setNotes([...notes, newNote]);
+            setText('');
+          }
+        };
+    
+        const editNote = (id) => {
+          const note = notes.find(n => n.id === id);
+          if (note) {
+            setText(note.title);
+            setEditId(id);
+          }
+        };
+    
+        return (
+          <div className="container">
+            <div className="div">
+              <h2 className="title">ToDoList</h2>
+              <form className="form" onSubmit={addNote}>
+                <input
+                  type="text"
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                />
+                <button>{editId ? 'Save' : 'Add Note'}</button>
+              </form>
+            </div>
+            {
+              notes.length ?
+                <div className="box">
+                  {notes.map((value) => (
+                    <div className="card" key={value.id}>
+                      <h2>Title:{value.title}</h2>
+                      <p>Date:{value.date}</p>
+                      <button className="del" onClick={() => delNote(value.id)}>X</button>
+                      <button className="edit" onClick={() => editNote(value.id)}>
+                     <img 
+                     src="./pencil.png" alt=""
+                     />
+                     </button>
+                    </div>
+                  ))}
+                </div>
+                :
+                <h2 className="title">Malumot yoq</h2>
+            }
+          </div>
+        );
+      }
+    
+      const root = document.getElementById('root');
+      const app = ReactDOM.createRoot(root);
+      app.render(<App />);
+    </script>
+    
+</body>
+</html>
